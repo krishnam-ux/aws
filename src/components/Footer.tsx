@@ -32,7 +32,7 @@ export default function Footer() {
   const pathname = usePathname();
   const currentYear = new Date().getFullYear();
 
-  if (pathname?.startsWith('/admin') || pathname?.startsWith('/contest')) {
+  if (pathname?.startsWith('/admin')) {
     return null;
   }
   return (

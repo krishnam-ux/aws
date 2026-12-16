@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
       Your official contest registration and Event Code remain active. You can still participate in the Security Island contest!
     </p>
     <p style="margin-top: 24px;">
-      <a href="/contest">Return to Contest Homepage</a>
+      <a href="/">Return to Community Homepage</a>
     </p>
   </div>
 </body>
