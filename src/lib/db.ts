@@ -1275,13 +1275,13 @@ const DEFAULT_CORE_TEAM = [
     status: 'Published'
   },
   {
-    id: 'team-ayush',
-    name: 'Ayush Pandey',
-    email: 'ayush@culko.in',
+    id: 'team-paarth',
+    name: 'Paarth Awasthi',
+    email: 'paarth@culko.in',
     role: 'Events & Operations Lead',
     domain: 'Events & Operations',
     bio: 'Coordinates event registration clearances, technical workshop layouts, logistics schedules, and local project mock reviews.',
-    initials: 'AP',
+    initials: 'PA',
     displayOrder: 2,
     status: 'Published'
   },
@@ -2343,7 +2343,27 @@ export const db = {
     saveAll: async (data: any[]) => await writeJsonFile('verification_requests.json', data)
   },
   coreTeam: {
-    getAll: async () => await readJsonFile<any[]>('core_team.json', DEFAULT_CORE_TEAM),
+    getAll: async () => {
+      let data = await readJsonFile<any[]>('core_team.json', DEFAULT_CORE_TEAM);
+      let migrated = false;
+      data = data.map((member) => {
+        if (member.id === 'team-ayush' || member.name === 'Ayush Pandey') {
+          migrated = true;
+          return {
+            ...member,
+            id: 'team-paarth',
+            name: 'Paarth Awasthi',
+            email: member.email === 'ayush@culko.in' ? 'paarth@culko.in' : member.email,
+            initials: 'PA'
+          };
+        }
+        return member;
+      });
+      if (migrated) {
+        await writeJsonFile('core_team.json', data);
+      }
+      return data;
+    },
     saveAll: async (data: any[]) => await writeJsonFile('core_team.json', data)
   },
   collaborationRequests: {

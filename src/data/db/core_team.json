@@ -11,13 +11,13 @@
     "status": "Published"
   },
   {
-    "id": "team-ayush",
-    "name": "Ayush Pandey",
-    "email": "ayush@culko.in",
+    "id": "team-paarth",
+    "name": "Paarth Awasthi",
+    "email": "paarth@culko.in",
     "role": "Events & Operations Lead",
     "domain": "Events & Operations",
     "bio": "Coordinates event registration clearances, technical workshop layouts, logistics schedules, and local project mock reviews.",
-    "initials": "AP",
+    "initials": "PA",
     "displayOrder": 2,
     "status": "Published"
   },

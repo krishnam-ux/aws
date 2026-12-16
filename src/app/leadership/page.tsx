@@ -35,7 +35,7 @@ export default function Leadership() {
 
   const defaultTeam: TeamMember[] = [
     { id: 'team-krishnam', name: 'Krishnam', role: 'Technical Lead, Cloud & Infrastructure', initials: 'K', displayOrder: 1 },
-    { id: 'team-ayush', name: 'Ayush Pandey', role: 'Events & Operations Lead', initials: 'AP', displayOrder: 2 },
+    { id: 'team-paarth', name: 'Paarth Awasthi', role: 'Events & Operations Lead', initials: 'PA', displayOrder: 2 },
     { id: 'team-priyanshu', name: 'Priyanshu Kumar', role: 'Marketing & Community Outreach Lead', initials: 'PK', displayOrder: 3 },
     { id: 'team-aakarshan', name: 'Aakarshan Agnihotri', role: 'Content & Documentation Lead', initials: 'AA', displayOrder: 4 },
     { id: 'team-ananya', name: 'Ananya Shukla', role: 'Design & Creative Lead', initials: 'AS', displayOrder: 5 }
