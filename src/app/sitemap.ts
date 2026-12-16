@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/verification',
     '/leadership',
     '/governance',
+    '/sponsorship',
+    '/sponsorship/apply',
     '/collaborate',
     '/join',
     '/contact',

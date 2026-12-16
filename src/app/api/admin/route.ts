@@ -21,6 +21,7 @@ import {
 
 import { generateAdminToken, isAuthorizedAdmin } from '@/lib/adminAuth';
 import { sanitizeSvg } from '@/lib/security';
+import { collaborationDb } from '@/lib/collaborationDb';
 
 export const dynamic = 'force-dynamic';
 
@@ -354,7 +355,7 @@ export async function POST(request: Request) {
       const verifications = await db.verificationRequests.getAll();
       const announcements = await db.announcements.getAll();
       const resources = await db.resources.getAll();
-      const collaborations = await db.collaborationRequests.getAll();
+      const collaborations = await collaborationDb.listRequests();
       const contactMessages = await db.contactMessages.getAll();
       let emailsCount = 0;
       let emailsSent = 0;
@@ -1013,16 +1014,18 @@ export async function POST(request: Request) {
 
     // 9. Collaborations Management
     if (action === 'get-collaborations') {
-      return NextResponse.json(await db.collaborationRequests.getAll());
+      return NextResponse.json(await collaborationDb.listRequests());
     }
     if (action === 'update-collaboration') {
-      const { id, status } = body;
-      const collaborations = await db.collaborationRequests.getAll();
-      const idx = collaborations.findIndex(c => c.id === id);
-      if (idx !== -1) {
-        collaborations[idx].status = status || collaborations[idx].status;
-        await db.collaborationRequests.saveAll(collaborations);
-        return NextResponse.json({ success: true });
+      const { id, status, internalNotes, note } = body;
+      const updated = await collaborationDb.updateRequest(id, {
+        status,
+        internalNotes,
+        statusNote: note,
+        actor: 'admin',
+      });
+      if (updated) {
+        return NextResponse.json({ success: true, request: updated });
       }
       return NextResponse.json({ error: 'Collaboration request not found' }, { status: 404 });
     }

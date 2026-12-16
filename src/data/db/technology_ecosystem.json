@@ -1,0 +1,47 @@
+[
+  {
+    "id": "eco-aws",
+    "name": "AWS – Amazon Web Services",
+    "slug": "aws",
+    "website": "https://aws.amazon.com/",
+    "logoPath": "/aws-logo.svg",
+    "brandColor": "#FF9900",
+    "ecosystemRole": "Cloud Computing & Architecture Ecosystem",
+    "verificationStatus": "Confirmed",
+    "logoDisplayPermission": true,
+    "displayOrder": 1,
+    "auditNotes": "Confirmed official partner for AWS Student Community Day 2027.",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "updatedBy": "ADMIN_CONFIRMED"
+  },
+  {
+    "id": "eco-datacamp",
+    "name": "DataCamp",
+    "slug": "datacamp",
+    "website": "https://www.datacamp.com/",
+    "logoPath": "/logos/datacamp.svg",
+    "brandColor": "#03EF62",
+    "ecosystemRole": "Data Science, Analytics & AI Learning Platform",
+    "verificationStatus": "Confirmed",
+    "logoDisplayPermission": true,
+    "displayOrder": 2,
+    "auditNotes": "Confirmed official partner for AWS Student Community Day 2027.",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "updatedBy": "ADMIN_CONFIRMED"
+  },
+  {
+    "id": "eco-scrimba",
+    "name": "Scrimba",
+    "slug": "scrimba",
+    "website": "https://scrimba.com/",
+    "logoPath": "/logos/scrimba.svg",
+    "brandColor": "#2B283A",
+    "ecosystemRole": "Interactive Frontend & Full-Stack Coding Platform",
+    "verificationStatus": "Confirmed",
+    "logoDisplayPermission": true,
+    "displayOrder": 3,
+    "auditNotes": "Confirmed official partner for AWS Student Community Day 2027.",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "updatedBy": "ADMIN_CONFIRMED"
+  }
+]

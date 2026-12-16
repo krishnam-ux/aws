@@ -8,6 +8,7 @@ import AdminEmailManager from '@/components/AdminEmailManager';
 import AdminFoundingMembersManager from '@/components/AdminFoundingMembersManager';
 import AdminDigitalIdManager from '@/components/AdminDigitalIdManager';
 import AdminDigitalBadgesManager from '@/components/AdminDigitalBadgesManager';
+import AdminCollaborationsManager from '@/components/AdminCollaborationsManager';
 import AdminSendStudentEmailModal from '@/components/AdminSendStudentEmailModal';
 import AdminBulkSendStudentEmailModal from '@/components/AdminBulkSendStudentEmailModal';
 import AdminOpportunityApplicationDetailsModal from '@/components/AdminOpportunityApplicationDetailsModal';
@@ -149,6 +150,7 @@ export default function AdminDashboard() {
   // Layout States
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [collabRefParam, setCollabRefParam] = useState<string | null>(null);
 
   // Tabs structure matching user specifications
   const [activeTab, setActiveTab] = useState<'Dashboard' | 'Registrations' | 'EventRegistrations' | 'Verification' | 'Collaborations' | 'Events' | 'Announcements' | 'Resources' | 'Opportunities' | 'CoreTeam' | 'FoundingMembers' | 'DigitalIDs' | 'DigitalBadges' | 'Content' | 'Settings' | 'ContactMessages' | 'Feedback' | 'Exams' | 'Emails' | 'WeeklyQuizProctoring'>('Dashboard');
@@ -398,6 +400,18 @@ export default function AdminDashboard() {
       handleLogout();
     }
     fetchMaintenanceSettings();
+
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const tabParam = sp.get('tab');
+      const refParam = sp.get('ref');
+      if (tabParam === 'Collaborations') {
+        setActiveTab('Collaborations');
+      }
+      if (refParam) {
+        setCollabRefParam(refParam);
+      }
+    }
   }, []);
 
   // Fetch initial data on login
@@ -3654,44 +3668,11 @@ export default function AdminDashboard() {
 
           {/* TAB 10: COLLABORATIONS */}
           {activeTab === 'Collaborations' && (
-            <div className="bg-white border border-[#E2E8F0] rounded-lg shadow-sm p-6 space-y-6">
-              <div className="space-y-1">
-                <h2 className="font-display font-extrabold text-lg text-[#111827]">Collaborations</h2>
-                <p className="text-xs text-[#64748B] font-sans">Review message requests from academic partners or guest speakers.</p>
-              </div>
-
-              {/* Table */}
-              <div className="overflow-x-auto border border-[#E2E8F0] rounded">
-                <table className="min-w-full divide-y divide-[#E2E8F0] text-xs font-sans">
-                  <thead className="bg-[#F6F8FA] font-display font-bold text-[#64748B]">
-                    <tr>
-                      <th className="px-4 py-3 text-left">Organization</th>
-                      <th className="px-4 py-3 text-left">Requester</th>
-                      <th className="px-4 py-3 text-left">Email</th>
-                      <th className="px-4 py-3 text-left">Type</th>
-                      <th className="px-4 py-3 text-left">Status</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-650 bg-white">
-                    {collaborations.map((collab) => (
-                      <tr key={collab.id} className="hover:bg-slate-50">
-                        <td className="px-4 py-3 font-semibold text-[#111827]">{collab.organization}</td>
-                        <td className="px-4 py-3 font-medium text-slate-700">{collab.name}</td>
-                        <td className="px-4 py-3 font-mono text-[11px] select-all">{collab.email}</td>
-                        <td className="px-4 py-3">{collab.type}</td>
-                        <td className="px-4 py-3 font-medium">{collab.status}</td>
-                        <td className="px-4 py-3 text-right space-x-2">
-                          <button onClick={() => setViewItem({ ...collab, details: collab.message, reason: collab.type })} className="text-brand-navy hover:text-[#FF9900] font-bold cursor-pointer">
-                            View Detail
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <AdminCollaborationsManager
+              token={token}
+              initialRef={collabRefParam}
+              onStatsRefresh={fetchStats}
+            />
           )}
 
           {/* TAB 11: WEBSITE CONTENT CMS */}

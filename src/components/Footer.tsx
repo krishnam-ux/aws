@@ -149,6 +149,11 @@ export default function Footer() {
                 </a>
               </li>
               <li>
+                <Link href="/sponsorship" className="hover:text-aws-orange transition-all duration-200 inline-block hover:translate-x-1">
+                  Sponsorship (SCD &apos;27)
+                </Link>
+              </li>
+              <li>
                 <Link href="/collaborate" className="hover:text-aws-orange transition-all duration-200 inline-block hover:translate-x-1">
                   Collaborate
                 </Link>

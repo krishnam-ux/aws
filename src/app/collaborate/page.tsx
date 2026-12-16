@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { siteConfig } from '@/data/siteConfig';
 import SectionHeader from '@/components/SectionHeader';
 
@@ -49,6 +50,29 @@ export default function Collaborate() {
           We welcome opportunities to collaborate with educational organizations, technology communities, mentors, speakers and learning platforms on student-focused technical initiatives.
         </p>
         <div className="h-[2px] w-12 bg-aws-orange mt-4"></div>
+      </section>
+
+      {/* Featured SCD 2027 Sponsorship & Collaboration Portal Banner */}
+      <section className="rounded-2xl bg-gradient-to-r from-[#0B1B2B] via-[#10253C] to-[#1A1336] border border-slate-800 p-8 sm:p-10 text-white shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="space-y-2.5 max-w-2xl">
+          <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#FF9900]/20 text-[#FF9900] border border-[#FF9900]/40">
+            Featured Event • March 2027 • 200–300 Students
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+            AWS Student Community Day 2027 — Sponsorship &amp; Collaboration
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Become a Supporting Partner! Contribute flexibly through financial support, prizes, merchandise, cloud credits, developer tools, refreshments, or mentorship—no fixed tiers required.
+          </p>
+        </div>
+        <div className="flex-shrink-0">
+          <Link
+            href="/sponsorship"
+            className="inline-flex items-center justify-center rounded-lg bg-[#FF9900] hover:bg-[#E08800] text-[#07111E] font-bold text-xs sm:text-sm px-6 py-3.5 transition-all"
+          >
+            Become a Supporting Partner &rarr;
+          </Link>
+        </div>
       </section>
 
       {/* Grid of Collaboration Areas */}

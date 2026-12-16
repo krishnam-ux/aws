@@ -89,7 +89,11 @@ export function getSenderForEmailType(
     return formatSenderAddress(OFFICIAL_SENDERS.NOTIFICATIONS);
   }
 
-  // 4. Feedback & General Communication
+  // 4. Collaborations, Feedback & General Communication
+  if (type?.startsWith('collaboration_') || category === 'COLLABORATION') {
+    return formatSenderAddress(OFFICIAL_SENDERS.COMMUNICATION);
+  }
+
   if (type?.startsWith('feedback_') || category === 'COMMUNITY') {
     return formatSenderAddress(OFFICIAL_SENDERS.COMMUNICATION);
   }

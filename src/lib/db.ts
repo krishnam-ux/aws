@@ -860,7 +860,12 @@ function isRealtimeCollection(filename: string): boolean {
     filename === 'digital_id_verifications.json' ||
     filename === 'digital_badges.json' ||
     filename === 'digital_badge_counters.json' ||
-    filename === 'digital_badge_events.json'
+    filename === 'digital_badge_events.json' ||
+    filename === 'collaboration_requests.json' ||
+    filename === 'collaboration_documents.json' ||
+    filename === 'supporting_partners.json' ||
+    filename === 'technology_ecosystem.json' ||
+    filename === 'collaboration_activity_logs.json'
   );
 }
 
@@ -870,7 +875,7 @@ function invalidateMemoryCache(filename: string): void {
 
 const collectionLocks: Record<string, Promise<any>> = {};
 
-function withCollectionLock<T>(collection: string, fn: () => Promise<T>): Promise<T> {
+export function withCollectionLock<T>(collection: string, fn: () => Promise<T>): Promise<T> {
   const currentLock = collectionLocks[collection] || Promise.resolve();
   const nextLock = currentLock.then(() => fn(), () => fn());
   collectionLocks[collection] = nextLock;
@@ -878,7 +883,7 @@ function withCollectionLock<T>(collection: string, fn: () => Promise<T>): Promis
 }
 
 // Generic read/write functions
-async function readJsonFile<T>(filename: string, defaultValue: T): Promise<T> {
+export async function readJsonFile<T>(filename: string, defaultValue: T): Promise<T> {
   if (hasConfiguredDatabase() && !sql) {
     throw new Error('A PostgreSQL connection string is configured but the PostgreSQL client failed to initialize.');
   }
@@ -965,7 +970,7 @@ async function readJsonFile<T>(filename: string, defaultValue: T): Promise<T> {
   }
 }
 
-async function writeJsonFile<T>(filename: string, data: T): Promise<void> {
+export async function writeJsonFile<T>(filename: string, data: T): Promise<void> {
   if (hasConfiguredDatabase() && !sql) {
     throw new Error('A PostgreSQL connection string is configured but the PostgreSQL client failed to initialize.');
   }

@@ -93,6 +93,7 @@ export const siteConfig = {
     { label: 'Resources', href: '/resources' },
     { label: 'Verification', href: '/verification' },
     { label: 'Leadership', href: '/leadership' },
+    { label: 'Sponsorship', href: '/sponsorship' },
     { label: 'Collaborate', href: '/collaborate' },
     { label: 'Feedback', href: '/feedback' },
     { label: 'Join', href: 'https://chat.whatsapp.com/HuEI5i4I8KkEya47yBKynD' },

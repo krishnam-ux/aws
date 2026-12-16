@@ -40,6 +40,10 @@ export type EmailType =
   | 'founding_members_coordination'
   | 'founding_members_recognition'
   | 'founding_members_update'
+  // Collaborations & Sponsorship
+  | 'collaboration_acknowledgment'
+  | 'collaboration_admin_alert'
+  | 'collaboration_status_update'
   // Digital Identity & Badges
   | 'digital_id_card_delivery'
   | 'digital_badge_delivery'
@@ -47,7 +51,7 @@ export type EmailType =
 
 export type EmailDeliveryStatus = 'SENT' | 'FAILED' | 'PENDING' | 'SIMULATED';
 
-export type EmailCategory = 'EVENTS' | 'OPPORTUNITIES' | 'EXAMS' | 'COMMUNITY' | 'ADMIN' | 'TEAM' | 'IDENTITY';
+export type EmailCategory = 'EVENTS' | 'OPPORTUNITIES' | 'EXAMS' | 'COMMUNITY' | 'ADMIN' | 'TEAM' | 'IDENTITY' | 'COLLABORATION';
 
 export interface EmailAttachment {
   filename: string;
