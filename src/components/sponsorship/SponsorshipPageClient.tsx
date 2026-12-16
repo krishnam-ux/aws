@@ -96,86 +96,134 @@ export default function SponsorshipPageClient({
       {/* ===================================================================== */}
       {/* 1. HERO SECTION                                                       */}
       {/* ===================================================================== */}
-      <section className="relative bg-brand-navy text-white border-b border-slate-800 overflow-hidden grid">
-        {/* Complete responsive AWS event exhibition image preserving natural 1024x716 aspect ratio */}
-        <img
-          src="/images/sponsorship-hero-aws.jpg"
-          alt=""
-          aria-hidden="true"
-          width={1024}
-          height={716}
-          className="col-start-1 row-start-1 block w-full h-auto pointer-events-none select-none"
-          style={{ width: '100%', height: 'auto' }}
-        />
-
-        {/* Subtle dark navy gradient overlay for text readability */}
+      <section
+        className="relative text-white border-b border-slate-800 overflow-hidden"
+        style={{
+          background:
+            'linear-gradient(135deg, #070D1D 0%, #0D1634 48%, #1A133A 100%)',
+        }}
+      >
+        {/* Subtle corporate ambient glow & architectural hairline grid */}
         <div
-          className="col-start-1 row-start-1 pointer-events-none w-full h-full"
+          className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(105deg, rgba(11, 19, 43, 0.88) 0%, rgba(11, 19, 43, 0.72) 52%, rgba(11, 19, 43, 0.48) 100%)',
+              'radial-gradient(640px circle at 88% 18%, rgba(124, 58, 237, 0.16), transparent 68%), radial-gradient(520px circle at 10% 95%, rgba(255, 153, 0, 0.09), transparent 66%)',
           }}
           aria-hidden="true"
         />
         <div
-          className="col-start-1 row-start-1 pointer-events-none w-full h-full bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(255,153,0,0.08),transparent_50%)]"
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
+            backgroundSize: '64px 64px',
+            maskImage: 'linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 95%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 95%)',
+          }}
+          aria-hidden="true"
+        />
+
+        {/* Minimal geometric decorative arcs (desktop/tablet right accent) */}
+        <div
+          className="pointer-events-none absolute -top-28 -right-24 w-[420px] h-[420px] rounded-full border border-purple-400/15 hidden sm:block"
           aria-hidden="true"
         />
         <div
-          className="col-start-1 row-start-1 pointer-events-none w-full h-full sm:hidden bg-gradient-to-b from-transparent via-transparent to-[#0B132B]"
+          className="pointer-events-none absolute -top-14 -right-10 w-[290px] h-[290px] rounded-full border border-[#FF9900]/15 hidden sm:block"
           aria-hidden="true"
         />
 
         {/* Hero Foreground Content */}
-        <div className="col-start-1 row-start-1 relative z-10 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20 flex items-center">
-          <div className="max-w-3xl space-y-5">
-            <div className="inline-flex items-center space-x-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF9900] font-display">
-              <span>{SCD_2027_EVENT_INFO.eventName}</span>
-              <span className="text-slate-500">&bull;</span>
-              <span className="text-purple-300">{SCD_2027_EVENT_INFO.institution}</span>
+        <div className="relative z-10 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Primary Left Column */}
+            <div className="lg:col-span-8 space-y-5">
+              <div className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold uppercase tracking-[0.2em] font-display">
+                <span className="inline-block w-6 h-[2px] bg-[#FF9900]" aria-hidden="true" />
+                <span className="text-[#FF9900]">{SCD_2027_EVENT_INFO.eventName}</span>
+                <span className="text-slate-600">&bull;</span>
+                <span className="text-purple-200/80">{SCD_2027_EVENT_INFO.institution}</span>
+              </div>
+
+              <h1 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-[54px] text-white tracking-tight leading-[1.08]">
+                {SCD_2027_EVENT_INFO.pageHeading}
+              </h1>
+
+              <p className="font-display font-semibold text-lg sm:text-[22px] text-[#FF9900] tracking-tight">
+                {SCD_2027_EVENT_INFO.tagline}
+              </p>
+
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                {SCD_2027_EVENT_INFO.description}
+              </p>
+
+              {/* Primary & Secondary CTAs */}
+              <div className="pt-3 flex flex-wrap items-center gap-3.5">
+                <Link
+                  href="/sponsorship/apply"
+                  className="btn-primary py-3 px-6 text-xs sm:text-sm shadow-lg shadow-[#FF9900]/15"
+                >
+                  Submit Collaboration Request &rarr;
+                </Link>
+                <a
+                  href="#ways-to-contribute"
+                  className="inline-flex items-center justify-center px-5 py-3 rounded-md border border-slate-600/80 bg-white/[0.02] text-xs sm:text-sm font-semibold text-slate-100 hover:border-[#FF9900] hover:text-[#FF9900] transition-colors"
+                >
+                  Explore Ways to Contribute
+                </a>
+              </div>
             </div>
 
-            <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-[1.1] drop-shadow-sm">
-              {SCD_2027_EVENT_INFO.pageHeading}
-            </h1>
-
-            <p className="font-display font-bold text-lg sm:text-xl text-[#FF9900]">
-              {SCD_2027_EVENT_INFO.tagline}
-            </p>
-
-            <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-              {SCD_2027_EVENT_INFO.description}
-            </p>
-
-            {/* Essential Event Meta Strip */}
-            <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-100 border-t border-slate-700/80">
-              <span>March 2027</span>
-              <span className="text-slate-400">&bull;</span>
-              <span>Offline Event</span>
-              <span className="text-slate-400">&bull;</span>
-              <span>200–300 Expected Students</span>
-              <span className="text-slate-400">&bull;</span>
-              <span className="text-[#FF9900]">Flexible Contributions</span>
-            </div>
-
-            {/* Primary & Secondary CTAs */}
-            <div className="pt-3 flex flex-wrap items-center gap-3.5">
-              <Link href="/sponsorship/apply" className="btn-primary py-3 px-6 text-xs sm:text-sm">
-                Submit Collaboration Request &rarr;
-              </Link>
-              <a
-                href="#ways-to-contribute"
-                className="inline-flex items-center justify-center px-5 py-3 rounded-md border border-slate-500/80 bg-[#0B132B]/55 text-xs sm:text-sm font-semibold text-white hover:border-[#FF9900] hover:text-[#FF9900] transition-colors"
-              >
-                Explore Ways to Contribute
-              </a>
+            {/* Balanced Event Details Panel (Right on Desktop, Compact Grid on Mobile/Tablet) */}
+            <div className="lg:col-span-4">
+              <div className="relative rounded-lg border border-white/10 bg-white/[0.03] backdrop-blur-sm p-5 sm:p-6 overflow-hidden">
+                <div
+                  className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#FF9900] via-purple-400/70 to-transparent"
+                  aria-hidden="true"
+                />
+                <div className="grid grid-cols-2 lg:grid-cols-1 gap-4 lg:gap-0 lg:divide-y lg:divide-white/10">
+                  <div className="lg:pb-3.5">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                      Schedule
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold text-white">
+                      March 2027
+                    </span>
+                  </div>
+                  <div className="lg:py-3.5">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                      Format
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold text-white">
+                      Offline Event
+                    </span>
+                  </div>
+                  <div className="lg:py-3.5">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                      Audience
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold text-white">
+                      200–300 Expected Students
+                    </span>
+                  </div>
+                  <div className="lg:pt-3.5">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                      Sponsorship Model
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold text-[#FF9900]">
+                      Flexible Contributions
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* 2. OFFICIAL PARTNERS                                                  */}
+      {/* 2. OUR SUPPORTING ORGANIZATIONS                                       */}
       {/* ===================================================================== */}
       <section className="py-12 sm:py-16 bg-[#F5F7FA] border-b border-border-gray">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -186,25 +234,25 @@ export default function SponsorshipPageClient({
               </span>
               <h2 className="font-display font-extrabold text-2xl text-brand-navy tracking-tight">
                 {initialHasConfirmedEcosystem || confirmedOfficialPartners.length > 0
-                  ? 'Official Partners'
+                  ? 'Our Supporting Organizations'
                   : initialEcosystemHeading}
               </h2>
             </div>
             <p className="text-xs text-slate-500 max-w-md">
-              Technology and developer education partners supporting AWS Student Community Day 2027.
+              Organizations contributing to AWS Student Community Day 2027 through technology, learning resources and community support.
             </p>
           </div>
 
           {/* Clean Horizontal Partner Showcase */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {displayPartners.map((partner) => {
-              const logoUrl = partner.logoPath || (
-                partner.slug === 'aws'
+              const logoUrl =
+                (partner.logoPath === '/logos/datacamp.svg' ? '/logos/datacamp-donates.jpg' : partner.logoPath) ||
+                (partner.slug === 'aws'
                   ? '/aws-logo.svg'
                   : partner.slug === 'datacamp'
-                    ? '/logos/datacamp.svg'
-                    : '/logos/scrimba.svg'
-              );
+                    ? '/logos/datacamp-donates.jpg'
+                    : '/logos/scrimba.svg');
 
               return (
                 <a
@@ -222,26 +270,21 @@ export default function SponsorshipPageClient({
 
                   {/* Authentic Logo Container */}
                   <div className="h-16 flex items-center justify-center py-2">
-                    {partner.slug === 'datacamp' ? (
-                      <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-md bg-[#05192D]">
-                        <img
-                          src={logoUrl}
-                          alt="DataCamp official logo"
-                          className="h-7 w-7 object-contain flex-shrink-0"
-                        />
-                        <span className="font-display font-bold text-white text-lg tracking-tight">
-                          datacamp
-                        </span>
-                      </div>
-                    ) : (
-                      <img
-                        src={logoUrl}
-                        alt={`${partner.name} official logo`}
-                        className={`w-auto object-contain transition-transform duration-200 group-hover:scale-105 ${
-                          partner.slug === 'scrimba' ? 'h-5 sm:h-6 max-w-[180px]' : 'h-11 max-w-[130px]'
-                        }`}
-                      />
-                    )}
+                    <img
+                      src={logoUrl}
+                      alt={
+                        partner.slug === 'datacamp'
+                          ? 'DataCamp Donates official logo'
+                          : `${partner.name} official logo`
+                      }
+                      className={`w-auto object-contain transition-transform duration-200 group-hover:scale-105 ${
+                        partner.slug === 'datacamp'
+                          ? 'h-12 sm:h-14 max-w-full rounded-md'
+                          : partner.slug === 'scrimba'
+                            ? 'h-5 sm:h-6 max-w-[180px]'
+                            : 'h-11 max-w-[130px]'
+                      }`}
+                    />
                   </div>
 
                   <div className="mt-5 pt-3 border-t border-slate-100">

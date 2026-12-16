@@ -168,6 +168,7 @@ export async function ensureCollaborationSchema(): Promise<void> {
           ${entry.updatedAt}, ${entry.updatedBy}
         )
         ON CONFLICT (id) DO UPDATE SET
+          logo_path = CASE WHEN technology_ecosystem_entries.logo_path = '/logos/datacamp.svg' THEN EXCLUDED.logo_path ELSE technology_ecosystem_entries.logo_path END,
           verification_status = CASE WHEN technology_ecosystem_entries.updated_by = 'SYSTEM_DEFAULT' THEN EXCLUDED.verification_status ELSE technology_ecosystem_entries.verification_status END,
           logo_display_permission = CASE WHEN technology_ecosystem_entries.updated_by = 'SYSTEM_DEFAULT' THEN EXCLUDED.logo_display_permission ELSE technology_ecosystem_entries.logo_display_permission END,
           audit_notes = CASE WHEN technology_ecosystem_entries.updated_by = 'SYSTEM_DEFAULT' THEN EXCLUDED.audit_notes ELSE technology_ecosystem_entries.audit_notes END,

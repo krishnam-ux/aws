@@ -61,7 +61,7 @@ export async function GET() {
       {
         success: true,
         ecosystemHeading: hasConfirmedEcosystem
-          ? 'Official Partners'
+          ? 'Our Supporting Organizations'
           : 'Technology Platforms & Learning Ecosystem',
         hasConfirmedEcosystem,
         ecosystem: sanitizedEcosystem,

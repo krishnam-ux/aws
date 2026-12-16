@@ -86,7 +86,7 @@ test('2. Reference ID Format & Confirmed Official Partners (AWS, DataCamp, Scrim
   const json = await res.json();
   assert.equal(json.success, true);
   assert.equal(json.hasConfirmedEcosystem, true);
-  assert.equal(json.ecosystemHeading, 'Official Partners');
+  assert.equal(json.ecosystemHeading, 'Our Supporting Organizations');
   assert.equal(json.ecosystem.length, 3);
   for (const item of json.ecosystem) {
     assert.equal(item.verificationStatus, 'Confirmed');
@@ -324,8 +324,8 @@ test('5. Admin Controls Ecosystem Verification, Logo Permissions & Neutral/Confi
 
   const pubAfter = await (await getPublicSponsorship()).json();
   assert.equal(pubAfter.hasConfirmedEcosystem, true);
-  assert.equal(pubAfter.ecosystemHeading, 'Official Partners');
-  assert.equal(pubAfter.ecosystem.find((e: any) => e.slug === 'datacamp').logoPath, '/logos/datacamp.svg');
+  assert.equal(pubAfter.ecosystemHeading, 'Our Supporting Organizations');
+  assert.equal(pubAfter.ecosystem.find((e: any) => e.slug === 'datacamp').logoPath, '/logos/datacamp-donates.jpg');
 });
 
 test('6. Multipart FormData Upload, Private Document Storage & Admin Download Authorization', async () => {

@@ -59,7 +59,7 @@ export default async function SponsorshipPage() {
     }));
 
   const ecosystemHeading = hasConfirmedEcosystem
-    ? 'Official Partners'
+    ? 'Our Supporting Organizations'
     : 'Technology Platforms & Learning Ecosystem';
 
   return (

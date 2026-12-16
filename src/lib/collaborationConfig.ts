@@ -130,7 +130,7 @@ export const DEFAULT_TECHNOLOGY_ECOSYSTEM: TechnologyEcosystemEntry[] = [
     name: 'DataCamp',
     slug: 'datacamp',
     website: 'https://www.datacamp.com/',
-    logoPath: '/logos/datacamp.svg',
+    logoPath: '/logos/datacamp-donates.jpg',
     brandColor: '#03EF62',
     ecosystemRole: 'Data Science, Analytics & AI Learning Platform',
     verificationStatus: 'Confirmed',

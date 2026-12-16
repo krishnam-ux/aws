@@ -650,7 +650,7 @@ export default function CollaborationApplicationForm({
                 <div>
                   <h2 className={sectionHeadingCls}>5. Supporting Documents (Optional)</h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Stored privately for authorized admin review only. Allowed: PDF, DOCX, PPTX, PNG, JPG, WebP (Max 5 MB per file, 15 MB total).
+                    Your documents will remain confidential and accessible only to our authorized collaboration team for verification. Accepted formats: PDF, DOCX, PPTX, PNG, JPG, WebP (Max 5 MB per file, 15 MB total).
                   </p>
                 </div>
 
