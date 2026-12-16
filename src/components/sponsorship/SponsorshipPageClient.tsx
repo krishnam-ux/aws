@@ -96,13 +96,38 @@ export default function SponsorshipPageClient({
       {/* ===================================================================== */}
       {/* 1. HERO SECTION                                                       */}
       {/* ===================================================================== */}
-      <section className="relative bg-brand-navy text-white border-b border-slate-800 overflow-hidden">
+      <section className="relative bg-brand-navy text-white border-b border-slate-800 overflow-hidden grid">
+        {/* Complete responsive AWS event exhibition image preserving natural 1024x716 aspect ratio */}
+        <img
+          src="/images/sponsorship-hero-aws.jpg"
+          alt=""
+          aria-hidden="true"
+          width={1024}
+          height={716}
+          className="col-start-1 row-start-1 block w-full h-auto pointer-events-none select-none"
+          style={{ width: '100%', height: 'auto' }}
+        />
+
+        {/* Subtle dark navy gradient overlay for text readability */}
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(255,153,0,0.08),transparent_50%)]"
+          className="col-start-1 row-start-1 pointer-events-none w-full h-full"
+          style={{
+            background:
+              'linear-gradient(105deg, rgba(11, 19, 43, 0.88) 0%, rgba(11, 19, 43, 0.72) 52%, rgba(11, 19, 43, 0.48) 100%)',
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="col-start-1 row-start-1 pointer-events-none w-full h-full bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(255,153,0,0.08),transparent_50%)]"
+          aria-hidden="true"
+        />
+        <div
+          className="col-start-1 row-start-1 pointer-events-none w-full h-full sm:hidden bg-gradient-to-b from-transparent via-transparent to-[#0B132B]"
           aria-hidden="true"
         />
 
-        <div className="relative max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        {/* Hero Foreground Content */}
+        <div className="col-start-1 row-start-1 relative z-10 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20 flex items-center">
           <div className="max-w-3xl space-y-5">
             <div className="inline-flex items-center space-x-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF9900] font-display">
               <span>{SCD_2027_EVENT_INFO.eventName}</span>
@@ -110,7 +135,7 @@ export default function SponsorshipPageClient({
               <span className="text-purple-300">{SCD_2027_EVENT_INFO.institution}</span>
             </div>
 
-            <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-[1.1]">
+            <h1 className="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-[1.1] drop-shadow-sm">
               {SCD_2027_EVENT_INFO.pageHeading}
             </h1>
 
@@ -118,18 +143,18 @@ export default function SponsorshipPageClient({
               {SCD_2027_EVENT_INFO.tagline}
             </p>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
               {SCD_2027_EVENT_INFO.description}
             </p>
 
             {/* Essential Event Meta Strip */}
-            <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-200 border-t border-slate-800/90">
+            <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-100 border-t border-slate-700/80">
               <span>March 2027</span>
-              <span className="text-slate-600">&bull;</span>
+              <span className="text-slate-400">&bull;</span>
               <span>Offline Event</span>
-              <span className="text-slate-600">&bull;</span>
+              <span className="text-slate-400">&bull;</span>
               <span>200–300 Expected Students</span>
-              <span className="text-slate-600">&bull;</span>
+              <span className="text-slate-400">&bull;</span>
               <span className="text-[#FF9900]">Flexible Contributions</span>
             </div>
 
@@ -140,7 +165,7 @@ export default function SponsorshipPageClient({
               </Link>
               <a
                 href="#ways-to-contribute"
-                className="inline-flex items-center justify-center px-5 py-3 rounded-md border border-slate-600 text-xs sm:text-sm font-semibold text-white hover:border-[#FF9900] hover:text-[#FF9900] transition-colors"
+                className="inline-flex items-center justify-center px-5 py-3 rounded-md border border-slate-500/80 bg-[#0B132B]/55 text-xs sm:text-sm font-semibold text-white hover:border-[#FF9900] hover:text-[#FF9900] transition-colors"
               >
                 Explore Ways to Contribute
               </a>
