@@ -1330,7 +1330,36 @@ const DEFAULT_CONTENT = {
   heroSubtitle: 'AWS Student Builder Group at Chandigarh University – Uttar Pradesh',
   heroDescription: 'A student-led technology community focused on cloud computing, artificial intelligence, data, DevOps and hands-on technology learning.',
   aboutHeading: 'Learn. Build. Collaborate.',
-  aboutDescription: 'AWS Student Builder Group at Chandigarh University – Uttar Pradesh is a student-led technology community focused on learning, experimentation, collaboration and project building across cloud computing, artificial intelligence, data, DevOps and emerging technologies.'
+  aboutDescription: 'AWS Student Builder Group at Chandigarh University – Uttar Pradesh is a student-led technology community focused on learning, experimentation, collaboration and project building across cloud computing, artificial intelligence, data, DevOps and emerging technologies.',
+  communityImpact: {
+    eyebrow: 'COMMUNITY IMPACT',
+    heading: 'Our Community Impact & Achievements',
+    subtitle: 'Verified community metrics distinguishing registrations from actual per-event attendance without counting repeat attendees as unique students.',
+    communityMembers: '500+',
+    communityMembersLabel: 'Community Members',
+    communityMembersDetail: 'Student builders across our campus community.',
+    datacampStudents: '60+',
+    datacampStudentsLabel: 'Students Provided with 1-Year DataCamp Subscriptions',
+    datacampStudentsDetail: '1-year DataCamp access awarded to students (valued at $400 each).',
+    awsVouchers: '20',
+    awsVouchersLabel: 'AWS Exam Vouchers Awarded',
+    awsVouchersDetail: 'AWS Certification exam vouchers awarded to student participants.',
+    eventsOrganized: '7',
+    eventsOrganizedLabel: 'Events Organized',
+    eventsOrganizedDetail: 'Technical workshops, cloud labs, and community sessions conducted.',
+    registrationsPerEvent: '100–150',
+    registrationsPerEventLabel: 'Registrations Per Event',
+    registrationsPerEventDetail: 'Per-event registrations recorded prior to event day (tracked separately from attendance).',
+    actualParticipantsPerEvent: '85–120',
+    actualParticipantsPerEventLabel: 'Actual Participants Per Event',
+    actualParticipantsPerEventDetail: 'Actual per-event participants (distinct from registrations and not counted across events as unique students).',
+    recognitionHeading: 'Student Recognition & Rewards',
+    recognitionPoints: [
+      'Participation certificates provided to all event participants.',
+      'Special recognition for consistent and regular participants.',
+      'Vouchers and goodies awarded to top participants.',
+    ],
+  },
 };
 
 const DEFAULT_EXAMS = [
@@ -2376,7 +2405,25 @@ export const db = {
     saveAll: async (data: any[]) => await writeJsonFile('collaboration_requests.json', data)
   },
   websiteContent: {
-    get: async () => await readJsonFile('website_content.json', DEFAULT_CONTENT),
+    get: async () => {
+      const stored = await readJsonFile<any>('website_content.json', DEFAULT_CONTENT);
+      const impactStored = stored?.communityImpact || {};
+      const storedPoints = Array.isArray(impactStored.recognitionPoints)
+        ? impactStored.recognitionPoints.filter((p: unknown) => typeof p === 'string' && p.trim().length > 0)
+        : [];
+      return {
+        ...DEFAULT_CONTENT,
+        ...(stored || {}),
+        communityImpact: {
+          ...DEFAULT_CONTENT.communityImpact,
+          ...impactStored,
+          recognitionPoints:
+            storedPoints.length > 0
+              ? storedPoints
+              : DEFAULT_CONTENT.communityImpact.recognitionPoints,
+        },
+      };
+    },
     save: async (data: any) => await writeJsonFile('website_content.json', data)
   },
   notifications: {

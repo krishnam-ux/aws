@@ -1,7 +1,66 @@
 import { siteConfig } from '@/data/siteConfig';
+import { db } from '@/lib/db';
 import SectionHeader from '@/components/SectionHeader';
 
-export default function About() {
+export const dynamic = 'force-dynamic';
+
+export default async function About() {
+  const websiteContent = await db.websiteContent.get();
+  const impact = websiteContent.communityImpact;
+
+  const impactStats = [
+    {
+      tag: 'MEMBERSHIP',
+      value: impact.communityMembers || '500+',
+      label: impact.communityMembersLabel || 'Community Members',
+      detail: impact.communityMembersDetail || 'Student builders across our campus community.',
+      accent: 'orange' as const,
+    },
+    {
+      tag: 'LEARNING ACCESS',
+      value: impact.datacampStudents || '60+',
+      label: impact.datacampStudentsLabel || 'Students Provided with 1-Year DataCamp Subscriptions',
+      detail: impact.datacampStudentsDetail || '1-year DataCamp access awarded to students (valued at $400 each).',
+      accent: 'purple' as const,
+    },
+    {
+      tag: 'CERTIFICATIONS',
+      value: impact.awsVouchers || '20',
+      label: impact.awsVouchersLabel || 'AWS Exam Vouchers Awarded',
+      detail: impact.awsVouchersDetail || 'AWS Certification exam vouchers awarded to student participants.',
+      accent: 'orange' as const,
+    },
+    {
+      tag: 'EVENTS',
+      value: impact.eventsOrganized || '7',
+      label: impact.eventsOrganizedLabel || 'Events Organized',
+      detail: impact.eventsOrganizedDetail || 'Technical workshops, cloud labs, and community sessions conducted.',
+      accent: 'purple' as const,
+    },
+    {
+      tag: 'REGISTRATIONS',
+      value: impact.registrationsPerEvent || '100–150',
+      label: impact.registrationsPerEventLabel || 'Registrations Per Event',
+      detail: impact.registrationsPerEventDetail || 'Per-event registrations recorded prior to event day (tracked separately from attendance).',
+      accent: 'orange' as const,
+    },
+    {
+      tag: 'ACTUAL ATTENDANCE',
+      value: impact.actualParticipantsPerEvent || '85–120',
+      label: impact.actualParticipantsPerEventLabel || 'Actual Participants Per Event',
+      detail: impact.actualParticipantsPerEventDetail || 'Actual per-event participants (distinct from registrations and not counted across events as unique students).',
+      accent: 'purple' as const,
+    },
+  ];
+
+  const recognitionPoints: string[] = Array.isArray(impact.recognitionPoints) && impact.recognitionPoints.length > 0
+    ? impact.recognitionPoints
+    : [
+        'Participation certificates provided to all event participants.',
+        'Special recognition for consistent and regular participants.',
+        'Vouchers and goodies awarded to top participants.',
+      ];
+
   const studentActions = [
     {
       title: 'Learn Cloud & AI foundations',
@@ -47,6 +106,89 @@ export default function About() {
           <p className="text-xs text-slate-500 font-sans leading-relaxed">
             Our student group acts as a focus circle inside the AWS Builder ecosystem. We facilitate technical competency through practical, self-paced learning and student workshops.
           </p>
+        </div>
+      </section>
+
+      {/* Our Community Impact & Achievements */}
+      <section className="space-y-8" aria-label="Our Community Impact and Achievements">
+        <SectionHeader
+          eyebrow={impact.eyebrow || 'COMMUNITY IMPACT'}
+          title={impact.heading || 'Our Community Impact & Achievements'}
+          subtitle={impact.subtitle || 'Verified community metrics distinguishing registrations from actual per-event attendance without counting repeat attendees as unique students.'}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {impactStats.map((stat, idx) => (
+            <div
+              key={idx}
+              className={`bg-white border border-border-gray rounded-lg p-6 flex flex-col justify-between space-y-4 shadow-xs ${
+                stat.accent === 'orange'
+                  ? 'border-t-[3px] border-t-[#FF9900]'
+                  : 'border-t-[3px] border-t-purple-600'
+              }`}
+            >
+              <div className="space-y-2">
+                <span
+                  className={`text-[10px] font-bold uppercase tracking-[0.16em] font-display block ${
+                    stat.accent === 'orange' ? 'text-[#C26D00]' : 'text-purple-700'
+                  }`}
+                >
+                  {stat.tag}
+                </span>
+                <div className="font-display font-extrabold text-3xl sm:text-4xl text-brand-navy tracking-tight">
+                  {stat.value}
+                </div>
+                <h3 className="font-display font-bold text-slate-900 text-sm leading-snug">
+                  {stat.label}
+                </h3>
+              </div>
+              <p className="text-xs text-slate-500 font-sans leading-relaxed pt-2 border-t border-slate-100">
+                {stat.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Compact Subsection: Student Recognition & Rewards */}
+        <div
+          className="relative rounded-lg border border-slate-800 p-6 sm:p-7 text-white overflow-hidden"
+          style={{
+            background: 'linear-gradient(135deg, #070D1D 0%, #0D1634 55%, #1A133A 100%)',
+          }}
+        >
+          <div
+            className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#FF9900] via-purple-400/70 to-transparent"
+            aria-hidden="true"
+          />
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2.5">
+                <span className="inline-block w-5 h-[2px] bg-[#FF9900]" aria-hidden="true" />
+                <h3 className="font-display font-bold text-base sm:text-lg text-white tracking-tight">
+                  {impact.recognitionHeading || 'Student Recognition & Rewards'}
+                </h3>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-purple-200/80 font-display">
+                Merit &amp; Participation
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+              {recognitionPoints.map((point, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-3 rounded-md border border-white/10 bg-white/[0.03] px-4 py-3.5"
+                >
+                  <span className="mt-0.5 inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#FF9900]/15 text-[11px] font-bold text-[#FF9900] font-display">
+                    0{idx + 1}
+                  </span>
+                  <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed font-sans">
+                    {point}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

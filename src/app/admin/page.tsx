@@ -203,7 +203,8 @@ export default function AdminDashboard() {
     heroSubtitle: '',
     heroDescription: '',
     aboutHeading: '',
-    aboutDescription: ''
+    aboutDescription: '',
+    communityImpact: null
   });
   const [notifications, setNotifications] = useState<any[]>([]);
 
@@ -258,7 +259,40 @@ export default function AdminDashboard() {
     name: '', role: '', bio: '', initials: '', status: 'Published'
   });
   const [contentForm, setContentForm] = useState<any>({
-    heroTitle: '', heroSubtitle: '', heroDescription: '', aboutHeading: '', aboutDescription: ''
+    heroTitle: '',
+    heroSubtitle: '',
+    heroDescription: '',
+    aboutHeading: '',
+    aboutDescription: '',
+    communityImpact: {
+      eyebrow: 'COMMUNITY IMPACT',
+      heading: 'Our Community Impact & Achievements',
+      subtitle: '',
+      communityMembers: '500+',
+      communityMembersLabel: 'Community Members',
+      communityMembersDetail: '',
+      datacampStudents: '60+',
+      datacampStudentsLabel: 'Students Provided with 1-Year DataCamp Subscriptions',
+      datacampStudentsDetail: '',
+      awsVouchers: '20',
+      awsVouchersLabel: 'AWS Exam Vouchers Awarded',
+      awsVouchersDetail: '',
+      eventsOrganized: '7',
+      eventsOrganizedLabel: 'Events Organized',
+      eventsOrganizedDetail: '',
+      registrationsPerEvent: '100–150',
+      registrationsPerEventLabel: 'Registrations Per Event',
+      registrationsPerEventDetail: '',
+      actualParticipantsPerEvent: '85–120',
+      actualParticipantsPerEventLabel: 'Actual Participants Per Event',
+      actualParticipantsPerEventDetail: '',
+      recognitionHeading: 'Student Recognition & Rewards',
+      recognitionPoints: [
+        'Participation certificates provided to all event participants.',
+        'Special recognition for consistent and regular participants.',
+        'Vouchers and goodies awarded to top participants.',
+      ],
+    },
   });
   // Feedback states
   const [feedbackSearch, setFeedbackSearch] = useState('');
@@ -3733,6 +3767,116 @@ export default function AdminDashboard() {
                     onChange={(e) => setContentForm({ ...contentForm, aboutDescription: e.target.value })}
                     className="w-full px-3 py-2 border border-[#E2E8F0] rounded focus:outline-none focus:ring-1 focus:ring-[#FF9900]"
                   />
+                </div>
+
+                {/* About Page — Our Community Impact & Achievements */}
+                <div className="pt-4 border-t border-[#E2E8F0] space-y-4">
+                  <div>
+                    <h3 className="font-display font-bold text-sm text-[#111827]">About Page: Our Community Impact &amp; Achievements</h3>
+                    <p className="text-[11px] text-[#64748B]">Edit supplied community statistics (keep registrations distinct from actual per-event turnout).</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <label className="font-bold text-slate-700 uppercase tracking-wider block font-display">Section Heading</label>
+                      <input
+                        type="text"
+                        value={contentForm.communityImpact?.heading || ''}
+                        onChange={(e) => setContentForm({
+                          ...contentForm,
+                          communityImpact: { ...(contentForm.communityImpact || {}), heading: e.target.value },
+                        })}
+                        className="w-full px-3 py-2 border border-[#E2E8F0] rounded focus:outline-none focus:ring-1 focus:ring-[#FF9900]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-bold text-slate-700 uppercase tracking-wider block font-display">Section Subtitle</label>
+                      <input
+                        type="text"
+                        value={contentForm.communityImpact?.subtitle || ''}
+                        onChange={(e) => setContentForm({
+                          ...contentForm,
+                          communityImpact: { ...(contentForm.communityImpact || {}), subtitle: e.target.value },
+                        })}
+                        className="w-full px-3 py-2 border border-[#E2E8F0] rounded focus:outline-none focus:ring-1 focus:ring-[#FF9900]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {[
+                      { valKey: 'communityMembers', labelKey: 'communityMembersLabel', detailKey: 'communityMembersDetail', title: 'Community Members' },
+                      { valKey: 'datacampStudents', labelKey: 'datacampStudentsLabel', detailKey: 'datacampStudentsDetail', title: 'DataCamp Subscriptions' },
+                      { valKey: 'awsVouchers', labelKey: 'awsVouchersLabel', detailKey: 'awsVouchersDetail', title: 'AWS Exam Vouchers' },
+                      { valKey: 'eventsOrganized', labelKey: 'eventsOrganizedLabel', detailKey: 'eventsOrganizedDetail', title: 'Events Organized' },
+                      { valKey: 'registrationsPerEvent', labelKey: 'registrationsPerEventLabel', detailKey: 'registrationsPerEventDetail', title: 'Registrations Per Event' },
+                      { valKey: 'actualParticipantsPerEvent', labelKey: 'actualParticipantsPerEventLabel', detailKey: 'actualParticipantsPerEventDetail', title: 'Actual Participants Per Event' },
+                    ].map((metric) => (
+                      <div key={metric.valKey} className="p-3 bg-slate-50 border border-slate-200 rounded space-y-2">
+                        <span className="font-bold text-[10px] uppercase tracking-wider text-slate-500 block">{metric.title}</span>
+                        <input
+                          type="text"
+                          placeholder="Figure (e.g. 500+)"
+                          value={contentForm.communityImpact?.[metric.valKey] || ''}
+                          onChange={(e) => setContentForm({
+                            ...contentForm,
+                            communityImpact: { ...(contentForm.communityImpact || {}), [metric.valKey]: e.target.value },
+                          })}
+                          className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#FF9900]"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Label"
+                          value={contentForm.communityImpact?.[metric.labelKey] || ''}
+                          onChange={(e) => setContentForm({
+                            ...contentForm,
+                            communityImpact: { ...(contentForm.communityImpact || {}), [metric.labelKey]: e.target.value },
+                          })}
+                          className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded text-[11px] focus:outline-none focus:ring-1 focus:ring-[#FF9900]"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Supporting note"
+                          value={contentForm.communityImpact?.[metric.detailKey] || ''}
+                          onChange={(e) => setContentForm({
+                            ...contentForm,
+                            communityImpact: { ...(contentForm.communityImpact || {}), [metric.detailKey]: e.target.value },
+                          })}
+                          className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded text-[11px] text-slate-600 focus:outline-none focus:ring-1 focus:ring-[#FF9900]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <div className="space-y-1">
+                      <label className="font-bold text-slate-700 uppercase tracking-wider block font-display">Recognition Subsection Heading</label>
+                      <input
+                        type="text"
+                        value={contentForm.communityImpact?.recognitionHeading || ''}
+                        onChange={(e) => setContentForm({
+                          ...contentForm,
+                          communityImpact: { ...(contentForm.communityImpact || {}), recognitionHeading: e.target.value },
+                        })}
+                        className="w-full px-3 py-2 border border-[#E2E8F0] rounded focus:outline-none focus:ring-1 focus:ring-[#FF9900]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="font-bold text-slate-700 uppercase tracking-wider block font-display">Recognition Points (one per line)</label>
+                      <textarea
+                        rows={3}
+                        value={Array.isArray(contentForm.communityImpact?.recognitionPoints) ? contentForm.communityImpact.recognitionPoints.join('\n') : ''}
+                        onChange={(e) => setContentForm({
+                          ...contentForm,
+                          communityImpact: {
+                            ...(contentForm.communityImpact || {}),
+                            recognitionPoints: e.target.value.split('\n'),
+                          },
+                        })}
+                        className="w-full px-3 py-2 border border-[#E2E8F0] rounded focus:outline-none focus:ring-1 focus:ring-[#FF9900]"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 

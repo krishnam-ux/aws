@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { siteConfig } from '@/data/siteConfig';
 import { db, hashPassword, generateSalt } from '@/lib/db';
 import {
@@ -1036,8 +1037,30 @@ export async function POST(request: Request) {
     }
     if (action === 'update-content') {
       const { content } = body;
-      await db.websiteContent.save(content);
-      return NextResponse.json({ success: true });
+      if (!content || typeof content !== 'object') {
+        return NextResponse.json({ error: 'Invalid content payload.' }, { status: 400 });
+      }
+      const existing = await db.websiteContent.get();
+      const incomingImpact = content.communityImpact && typeof content.communityImpact === 'object'
+        ? content.communityImpact
+        : {};
+      const nextContent = {
+        ...existing,
+        ...content,
+        communityImpact: {
+          ...existing.communityImpact,
+          ...incomingImpact,
+          recognitionPoints: Array.isArray(incomingImpact.recognitionPoints)
+            ? incomingImpact.recognitionPoints.map((p: unknown) => String(p ?? '').trim()).filter(Boolean)
+            : existing.communityImpact.recognitionPoints,
+        },
+      };
+      await db.websiteContent.save(nextContent);
+      try {
+        revalidatePath('/about');
+        revalidatePath('/');
+      } catch {}
+      return NextResponse.json({ success: true, content: nextContent });
     }
 
     // 11. Admin Settings: Change Password
