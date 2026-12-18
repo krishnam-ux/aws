@@ -87,7 +87,6 @@ export const siteConfig = {
   navLinks: [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
-    { label: 'Activities', href: '/activities' },
     { label: 'Events', href: '/events' },
     { label: 'Opportunities', href: '/opportunities' },
     { label: 'Resources', href: '/resources' },

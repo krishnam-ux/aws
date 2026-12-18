@@ -103,7 +103,6 @@ export default function Navbar() {
   const mainLinks = [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
-    { label: 'Activities', href: '/activities' },
     { label: 'Events', href: '/events' },
     { label: 'Sponsorship', href: '/sponsorship' },
     ...(isExamPublished ? [{ label: 'Exams', href: '/exam' }] : []),

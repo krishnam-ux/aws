@@ -67,8 +67,8 @@ const SLIDES: HeroSlideData[] = [
       isExternal: true,
     },
     secondaryCta: {
-      label: 'Explore Activities',
-      url: '/activities',
+      label: 'Explore Events',
+      url: '/events',
       isExternal: false,
     },
     active: true,
@@ -99,8 +99,8 @@ const SLIDES: HeroSlideData[] = [
       isExternal: false,
     },
     secondaryCta: {
-      label: 'Explore Activities',
-      url: '/activities',
+      label: 'View Resources',
+      url: '/resources',
       isExternal: false,
     },
     active: true,
@@ -121,8 +121,8 @@ const SLIDES: HeroSlideData[] = [
       description: 'Live AWS CDK deployments, serverless microservices, and AI inference pipelines built by students.',
     },
     primaryCta: {
-      label: 'Explore Activities',
-      url: '/activities',
+      label: 'Explore Events',
+      url: '/events',
       isExternal: false,
     },
     secondaryCta: {

@@ -76,11 +76,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/activities" className="hover:text-aws-orange transition-all duration-200 inline-block hover:translate-x-1">
-                  Activities
-                </Link>
-              </li>
-              <li>
                 <Link href="/events" className="hover:text-aws-orange transition-all duration-200 inline-block hover:translate-x-1">
                   Events
                 </Link>
