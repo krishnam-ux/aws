@@ -9,6 +9,7 @@ import AdminFoundingMembersManager from '@/components/AdminFoundingMembersManage
 import AdminDigitalIdManager from '@/components/AdminDigitalIdManager';
 import AdminDigitalBadgesManager from '@/components/AdminDigitalBadgesManager';
 import AdminCollaborationsManager from '@/components/AdminCollaborationsManager';
+import AdminInnovationChallengeManager from '@/components/AdminInnovationChallengeManager';
 import AdminSendStudentEmailModal from '@/components/AdminSendStudentEmailModal';
 import AdminBulkSendStudentEmailModal from '@/components/AdminBulkSendStudentEmailModal';
 import AdminOpportunityApplicationDetailsModal from '@/components/AdminOpportunityApplicationDetailsModal';
@@ -153,7 +154,7 @@ export default function AdminDashboard() {
   const [collabRefParam, setCollabRefParam] = useState<string | null>(null);
 
   // Tabs structure matching user specifications
-  const [activeTab, setActiveTab] = useState<'Dashboard' | 'Registrations' | 'EventRegistrations' | 'Verification' | 'Collaborations' | 'Events' | 'Announcements' | 'Resources' | 'Opportunities' | 'CoreTeam' | 'FoundingMembers' | 'DigitalIDs' | 'DigitalBadges' | 'Content' | 'Settings' | 'ContactMessages' | 'Feedback' | 'Exams' | 'Emails' | 'WeeklyQuizProctoring'>('Dashboard');
+  const [activeTab, setActiveTab] = useState<'Dashboard' | 'Registrations' | 'EventRegistrations' | 'Verification' | 'Collaborations' | 'InnovationChallenge2027' | 'Events' | 'Announcements' | 'Resources' | 'Opportunities' | 'CoreTeam' | 'FoundingMembers' | 'DigitalIDs' | 'DigitalBadges' | 'Content' | 'Settings' | 'ContactMessages' | 'Feedback' | 'Exams' | 'Emails' | 'WeeklyQuizProctoring'>('Dashboard');
 
   // Stats / Dashboard data
   const [stats, setStats] = useState<any>({
@@ -2164,6 +2165,12 @@ export default function AdminDashboard() {
                   </svg>
                   {!isSidebarCollapsed && <span>Event Registrations</span>}
                 </button>
+                <button onClick={() => setActiveTab('InnovationChallenge2027')} className={getNavClass('InnovationChallenge2027')}>
+                  <svg className="h-4 w-4 flex-shrink-0 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  {!isSidebarCollapsed && <span>Build For Tomorrow</span>}
+                </button>
                 <button onClick={() => setActiveTab('Verification')} className={getNavClass('Verification')}>
                   <svg className="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -2714,6 +2721,11 @@ export default function AdminDashboard() {
           {/* TAB: DIGITAL BADGES & CREDENTIALS REGISTRY */}
           {activeTab === 'DigitalBadges' && (
             <AdminDigitalBadgesManager token={token} />
+          )}
+
+          {/* TAB: BUILD FOR TOMORROW */}
+          {activeTab === 'InnovationChallenge2027' && (
+            <AdminInnovationChallengeManager token={token} />
           )}
 
           {/* TAB 2: REGISTRATIONS TABLE */}

@@ -1,0 +1,281 @@
+/* HACKNOVA 2027 — Scoped Editorial Design System
+ * Concept: Architectural Obsidian Print × Warm Bone Paper × Signal Vermilion
+ * No neon glow clutter, no random floating blobs, crisp Swiss hairline geometry.
+ */
+
+.ic27-root {
+  --hn-ink: #0a0a0c;
+  --hn-ink-soft: #131317;
+  --hn-bone: #f2eee6;
+  --hn-bone-elev: #faf8f3;
+  --hn-vermilion: #e8491d;
+  --hn-vermilion-dark: #c73710;
+  --hn-muted-dark: #9c978d;
+  --hn-muted-light: #5c574f;
+  --hn-rule-dark: rgba(242, 238, 230, 0.14);
+  --hn-rule-light: rgba(10, 10, 12, 0.14);
+
+  background-color: var(--hn-ink);
+  color: var(--hn-bone);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: clip;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.hn-display {
+  font-family: var(--font-hn-display), var(--font-display), system-ui, sans-serif;
+}
+
+.hn-mono {
+  font-family: var(--font-hn-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Subtle architectural paper grain — ultra-lightweight SVG turbulence */
+.hn-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Hairline editorial ledger grid on ink sections */
+.hn-ink-grid {
+  background-image: linear-gradient(to right, rgba(242, 238, 230, 0.04) 1px, transparent 1px);
+  background-size: 25% 100%;
+}
+
+/* Scroll-triggered reveal */
+.hn-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.hn-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes hn-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hn-marquee {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes hn-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hn-confirm-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.hn-enter {
+  animation: hn-enter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hn-enter-d1 { animation-delay: 60ms; }
+.hn-enter-d2 { animation-delay: 120ms; }
+.hn-enter-d3 { animation-delay: 180ms; }
+
+.hn-step-in {
+  animation: hn-step-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hn-confirm-pop {
+  animation: hn-confirm-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hn-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: hn-marquee 38s linear infinite;
+}
+
+.hn-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Editorial photo hover zoom */
+.hn-photo {
+  position: relative;
+  overflow: hidden;
+  background-color: #131317;
+}
+
+.hn-photo img {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hn-photo:hover img {
+  transform: scale(1.035);
+}
+
+/* Primary sharp editorial buttons */
+.hn-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background-color: var(--hn-vermilion);
+  color: #ffffff;
+  font-family: var(--font-hn-mono), monospace;
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.95rem 1.85rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.hn-btn-primary:hover:not(:disabled) {
+  background-color: var(--hn-vermilion-dark);
+  transform: translateY(-1px);
+}
+
+.hn-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hn-btn-outline-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1px solid rgba(242, 238, 230, 0.32);
+  color: var(--hn-bone);
+  font-family: var(--font-hn-mono), monospace;
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.95rem 1.65rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.hn-btn-outline-dark:hover {
+  border-color: var(--hn-bone);
+  background-color: rgba(242, 238, 230, 0.06);
+}
+
+.hn-btn-outline-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1px solid rgba(10, 10, 12, 0.28);
+  color: var(--hn-ink);
+  font-family: var(--font-hn-mono), monospace;
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.9rem 1.6rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.hn-btn-outline-light:hover {
+  border-color: var(--hn-ink);
+  background-color: rgba(10, 10, 12, 0.05);
+}
+
+/* Registration workspace inputs — warm stone print aesthetic */
+.hn-input-light {
+  width: 100%;
+  background-color: #ffffff;
+  border: 1px solid rgba(10, 10, 12, 0.18);
+  color: #0a0a0c;
+  padding: 0.78rem 0.95rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hn-input-light::placeholder {
+  color: #8c867c;
+}
+
+.hn-input-light:focus {
+  outline: none;
+  border-color: var(--hn-vermilion);
+  box-shadow: 0 0 0 1px var(--hn-vermilion);
+}
+
+.hn-input-light:disabled {
+  background-color: #eae6de;
+  color: #6b665d;
+  cursor: not-allowed;
+}
+
+/* Legacy compatibility for any dark inputs */
+.ic27-input {
+  width: 100%;
+  background-color: #0f0f13;
+  border: 1px solid rgba(242, 238, 230, 0.18);
+  color: #f2eee6;
+  padding: 0.72rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.ic27-input:focus {
+  outline: none;
+  border-color: var(--hn-vermilion);
+}
+
+.ic27-clip-btn {
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hn-enter,
+  .hn-step-in,
+  .hn-confirm-pop,
+  .hn-marquee-track {
+    animation: none !important;
+  }
+
+  .hn-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .hn-photo:hover img,
+  .hn-btn-primary:hover {
+    transform: none !important;
+  }
+}

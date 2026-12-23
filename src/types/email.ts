@@ -47,6 +47,14 @@ export type EmailType =
   // Digital Identity & Badges
   | 'digital_id_card_delivery'
   | 'digital_badge_delivery'
+  // BUILD FOR TOMORROW (Innovation Challenge 2027)
+  | 'ic27_otp_verification'
+  | 'ic27_registration_confirmation'
+  | 'ic27_payment_receipt'
+  | 'ic27_submission_confirmation'
+  | 'ic27_shortlisted_announcement'
+  | 'ic27_final_round_invitation'
+  | 'ic27_winner_announcement'
   | 'system_test_email';
 
 export type EmailDeliveryStatus = 'SENT' | 'FAILED' | 'PENDING' | 'SIMULATED';

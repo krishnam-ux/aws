@@ -9,15 +9,15 @@ export const revalidate = 0;
 
 const SIGNING_SECRET = process.env.ADMIN_SESSION_SECRET || 'awssbg-pdf-download-signature-hmac-key-2026';
 
-// Cryptographic short-lived signed download token helpers
-export interface SignedDownloadTokenPayload {
+// Cryptographic short-lived signed download token helpers (internal to this route module)
+interface SignedDownloadTokenPayload {
   scope: 'single' | 'selected' | 'all';
   targetId?: string;
   exp: number;
   nonce: string;
 }
 
-export function generateSignedDownloadToken(scope: 'single' | 'selected' | 'all', targetId: string = ''): string {
+function generateSignedDownloadToken(scope: 'single' | 'selected' | 'all', targetId: string = ''): string {
   const exp = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
   const nonce = crypto.randomBytes(8).toString('hex');
   const payload: SignedDownloadTokenPayload = { scope, targetId, exp, nonce };
@@ -26,7 +26,7 @@ export function generateSignedDownloadToken(scope: 'single' | 'selected' | 'all'
   return `${payloadB64}.${signature}`;
 }
 
-export function verifySignedDownloadToken(tokenString: string, requestedScope?: 'single' | 'selected' | 'all', requestedId?: string): boolean {
+function verifySignedDownloadToken(tokenString: string, requestedScope?: 'single' | 'selected' | 'all', requestedId?: string): boolean {
   try {
     if (!tokenString || !tokenString.includes('.')) return false;
     const [payloadB64, signature] = tokenString.split('.');

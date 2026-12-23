@@ -328,11 +328,41 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // C. Public Forms: POST /api/event-register, POST /api/founding-members/form, POST /api/career-applications (15 requests/minute/IP)
+  // C. Public Forms & Innovation Challenge OTP/Registration Endpoints
   else if (
+    (pathname === '/api/innovation-challenge-2027/otp/send' ||
+      pathname === '/api/innovation-challenge-2027/otp/verify') &&
+    method === 'POST'
+  ) {
+    const rl = checkRateLimit(`ic27_otp:${ip}`, {
+      maxRequests: 25,
+      windowMs: 60 * 1000,
+      blockDurationMs: 2 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          error: 'Too Many Requests',
+          message: 'OTP rate limit exceeded. Please wait before trying again.',
+          retryAfter: rl.retryAfter,
+        },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rl.retryAfter || 60),
+            'X-RateLimit-Limit': '25',
+            'X-RateLimit-Remaining': '0',
+            'X-RateLimit-Reset': String(rl.resetAt),
+          },
+        }
+      );
+    }
+  } else if (
     (pathname === '/api/event-register' ||
       pathname === '/api/founding-members/form' ||
-      pathname === '/api/career-applications') &&
+      pathname === '/api/career-applications' ||
+      pathname === '/api/innovation-challenge-2027/draft' ||
+      pathname === '/api/innovation-challenge-2027/finalize') &&
     method === 'POST'
   ) {
     const rl = checkRateLimit(`public_forms:${ip}`, {

@@ -198,7 +198,7 @@ describe('Credly-Style Digital Badge & Verification System', () => {
     testIdsToCleanup.push(badge.id);
 
     const publicReq = new Request(`http://localhost:3000/api/digital-badges/${credId}`);
-    const res = await getPublicBadgeRoute(publicReq, { params: { credentialId: credId } });
+    const res = await getPublicBadgeRoute(publicReq, { params: Promise.resolve({ credentialId: credId }) });
     assert.equal(res.status, 200);
 
     const json = await res.json();
@@ -209,7 +209,7 @@ describe('Credly-Style Digital Badge & Verification System', () => {
 
     // Ensure 404 for unknown credentials
     const notFoundReq = new Request(`http://localhost:3000/api/digital-badges/BADGE-CUUP-999999`);
-    const notFoundRes = await getPublicBadgeRoute(notFoundReq, { params: { credentialId: 'BADGE-CUUP-999999' } });
+    const notFoundRes = await getPublicBadgeRoute(notFoundReq, { params: Promise.resolve({ credentialId: 'BADGE-CUUP-999999' }) });
     assert.equal(notFoundRes.status, 404);
   });
 
@@ -242,7 +242,7 @@ describe('Credly-Style Digital Badge & Verification System', () => {
 
     // Check ACTIVE verification
     const activeVerifyReq = new Request(`http://localhost:3000/api/digital-badges/verify/${credId}`);
-    const activeRes = await getVerifyBadgeRoute(activeVerifyReq, { params: { credentialId: credId } });
+    const activeRes = await getVerifyBadgeRoute(activeVerifyReq, { params: Promise.resolve({ credentialId: credId }) });
     assert.equal(activeRes.status, 200);
     const activeJson = await activeRes.json();
     assert.equal(activeJson.valid, true);
@@ -257,7 +257,7 @@ describe('Credly-Style Digital Badge & Verification System', () => {
 
     // Check REVOKED verification
     const revokedVerifyReq = new Request(`http://localhost:3000/api/digital-badges/verify/${credId}`);
-    const revokedRes = await getVerifyBadgeRoute(revokedVerifyReq, { params: { credentialId: credId } });
+    const revokedRes = await getVerifyBadgeRoute(revokedVerifyReq, { params: Promise.resolve({ credentialId: credId }) });
     assert.equal(revokedRes.status, 200);
     const revokedJson = await revokedRes.json();
     assert.equal(revokedJson.valid, false);
@@ -267,7 +267,7 @@ describe('Credly-Style Digital Badge & Verification System', () => {
 
     // Check UNKNOWN verification
     const unknownVerifyReq = new Request(`http://localhost:3000/api/digital-badges/verify/BADGE-CUUP-000999`);
-    const unknownRes = await getVerifyBadgeRoute(unknownVerifyReq, { params: { credentialId: 'BADGE-CUUP-000999' } });
+    const unknownRes = await getVerifyBadgeRoute(unknownVerifyReq, { params: Promise.resolve({ credentialId: 'BADGE-CUUP-000999' }) });
     assert.equal(unknownRes.status, 404);
     const unknownJson = await unknownRes.json();
     assert.equal(unknownJson.valid, false);
@@ -297,7 +297,7 @@ describe('Credly-Style Digital Badge & Verification System', () => {
 
     // Test API Route
     const qrReq = new Request(`http://localhost:3000/api/digital-badges/qr/${credId}`);
-    const qrRes = await getBadgeQrRoute(qrReq, { params: { credentialId: credId } });
+    const qrRes = await getBadgeQrRoute(qrReq, { params: Promise.resolve({ credentialId: credId }) });
     assert.equal(qrRes.status, 200);
     assert.equal(qrRes.headers.get('Content-Type'), 'image/svg+xml');
   });
@@ -361,7 +361,7 @@ describe('Credly-Style Digital Badge & Verification System', () => {
     testIdsToCleanup.push(badge.id);
 
     const pdfReq = new Request(`http://localhost:3000/api/digital-badges/pdf/${badge.credentialId}`);
-    const pdfRes = await getBadgePdfRoute(pdfReq, { params: { credentialId: badge.credentialId } });
+    const pdfRes = await getBadgePdfRoute(pdfReq, { params: Promise.resolve({ credentialId: badge.credentialId }) });
     assert.equal(pdfRes.status, 200);
     assert.equal(pdfRes.headers.get('Content-Type'), 'application/pdf');
     assert.ok(pdfRes.headers.get('Content-Disposition')?.includes('Digital-Badge-BADGE-CUUP-000088.pdf'));

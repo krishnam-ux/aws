@@ -1,0 +1,401 @@
+import { NextResponse } from 'next/server';
+import {
+  extractAdminToken,
+  isAuthorizedAdmin,
+  unauthorizedAdminResponse,
+  verifyAdminToken,
+} from '@/lib/adminAuth';
+import { innovationChallengeDb } from '@/lib/innovationChallengeDb';
+import {
+  computeAdminAnalytics,
+  dispatchTeamNotificationEmail,
+  logAudit,
+  publishWinnersAndResults,
+  reviewRound1AndRound2,
+  ServiceError,
+  updateAdminRegistrationStatus,
+} from '@/lib/innovationChallengeService';
+import { getApprovedInternalEmailDomains, getRazorpayServerConfig } from '@/lib/innovationChallengePricing';
+import { getAwsS3Config } from '@/lib/awsS3Storage';
+import { getAwsSesStatus } from '@/lib/awsSesEmail';
+import { resolveCanonicalThemeId } from '@/lib/innovationChallengeConfig';
+import { getClientIp } from '@/lib/rateLimit';
+import { sanitizePlainText } from '@/lib/collaborationSecurity';
+import type {
+  JudgingRubricScores,
+  RegistrationStatus,
+  Round1SubmissionStatus,
+  Round2Status,
+  SchedulePhase,
+} from '@/types/innovationChallenge';
+
+function parseOptionalRubric(input: unknown): JudgingRubricScores | null | undefined {
+  if (input === undefined) return undefined;
+  if (input === null) return null;
+  if (typeof input !== 'object') return undefined;
+  const r = input as Record<string, unknown>;
+  const innovation = Number(r.innovation);
+  const technical = Number(r.technical);
+  const impact = Number(r.impact);
+  const presentation = Number(r.presentation);
+  const documentation = Number(r.documentation);
+  if ([innovation, technical, impact, presentation, documentation].some((n) => !Number.isFinite(n) || n < 0 || n > 100)) {
+    throw new ServiceError('Each rubric criterion score must be between 0 and 100.', 400, 'INVALID_RUBRIC');
+  }
+  return { innovation, technical, impact, presentation, documentation };
+}
+
+export const dynamic = 'force-dynamic';
+
+const noStore = { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0' };
+
+function getAdminActor(request: Request): string {
+  const token = extractAdminToken(request);
+  return verifyAdminToken(token).username || 'admin';
+}
+
+export async function GET(request: Request) {
+  if (!isAuthorizedAdmin(request)) {
+    return unauthorizedAdminResponse();
+  }
+
+  try {
+    const url = new URL(request.url);
+    const search = (url.searchParams.get('search') || '').trim().toLowerCase();
+    const statusFilter = (url.searchParams.get('status') || '').trim().toUpperCase();
+    const themeFilter = (url.searchParams.get('theme') || '').trim().toLowerCase();
+    const teamSizeFilter = (url.searchParams.get('teamSize') || '').trim();
+    const round1Filter = (url.searchParams.get('round1') || '').trim().toUpperCase();
+    const round2Filter = (url.searchParams.get('round2') || '').trim().toUpperCase();
+
+    const [allRegs, summary, settings, auditLogs, payments, submissions, coupons] = await Promise.all([
+      innovationChallengeDb.listRegistrations(),
+      computeAdminAnalytics(),
+      innovationChallengeDb.getSettings(),
+      innovationChallengeDb.listAuditLogs({ limit: 250 }),
+      innovationChallengeDb.listAllPayments(),
+      innovationChallengeDb.listRound1SubmissionsMeta(),
+      innovationChallengeDb.listCoupons(),
+    ]);
+
+    const submissionByReg = new Map(submissions.map((s) => [s.registrationId, s]));
+
+    const filtered = allRegs.filter((r) => {
+      if (statusFilter && statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+      if (themeFilter && themeFilter !== 'all') {
+        const canonical = resolveCanonicalThemeId(r.themeId) || r.themeId;
+        if (canonical !== themeFilter && r.themeId !== themeFilter) return false;
+      }
+      if (teamSizeFilter === '2' || teamSizeFilter === '3') {
+        const effectiveSize = r.teamSize === 2 || r.teamSize === 3 ? r.teamSize : r.participants.length;
+        if (String(effectiveSize) !== teamSizeFilter) return false;
+      }
+      if (round1Filter && round1Filter !== 'ALL' && (r.round1Status || 'NOT_SUBMITTED') !== round1Filter) {
+        return false;
+      }
+      if (round2Filter && round2Filter !== 'ALL' && (r.round2Status || 'NOT_QUALIFIED') !== round2Filter) {
+        return false;
+      }
+      if (search) {
+        const hitTeam = r.teamName.toLowerCase().includes(search);
+        const hitCode = (r.registrationCode || '').toLowerCase().includes(search);
+        const hitEmail = r.participants.some((p) => p.email.toLowerCase().includes(search));
+        const hitName = r.participants.some((p) => p.fullName.toLowerCase().includes(search));
+        if (!hitTeam && !hitCode && !hitEmail && !hitName) return false;
+      }
+      return true;
+    });
+
+    const paymentsByReg = new Map<string, typeof payments>();
+    for (const tx of payments) {
+      const list = paymentsByReg.get(tx.registrationId) || [];
+      list.push(tx);
+      paymentsByReg.set(tx.registrationId, list);
+    }
+
+    const rzp = getRazorpayServerConfig();
+    const s3Cfg = getAwsS3Config();
+    const sesCfg = getAwsSesStatus();
+
+    // Strip sessionTokenHash even from admin responses for defense-in-depth
+    const safeRegistrations = filtered.map((reg) => {
+      const rest = { ...reg };
+      delete (rest as Partial<typeof reg>).sessionTokenHash;
+      return {
+        ...rest,
+        transactions: paymentsByReg.get(rest.id) || [],
+        round1Submission: submissionByReg.get(rest.id) || null,
+      };
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        summary,
+        registrations: safeRegistrations,
+        coupons,
+        settings,
+        auditLogs,
+        awsIntegrationStatus: {
+          s3Configured: s3Cfg.configured,
+          s3Bucket: s3Cfg.configured ? s3Cfg.bucket : null,
+          s3Region: s3Cfg.configured ? s3Cfg.region : null,
+          sesConfigured: sesCfg.configured,
+          emailProvider: sesCfg.configured ? 'AWS_SES' : 'RESEND_FALLBACK',
+        },
+        internalConfig: {
+          approvedDomains: getApprovedInternalEmailDomains(),
+          gatewayMode: rzp.mode,
+          gatewayCanTransact: rzp.canTransact,
+          liveExplicitlyApproved: rzp.liveExplicitlyApproved,
+        },
+      },
+      { headers: noStore }
+    );
+  } catch {
+    return NextResponse.json(
+      { error: 'Unable to load Innovation Challenge admin data.' },
+      { status: 500, headers: noStore }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  if (!isAuthorizedAdmin(request)) {
+    return unauthorizedAdminResponse();
+  }
+
+  const actor = getAdminActor(request);
+  const ip = getClientIp(request);
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400, headers: noStore });
+  }
+
+  try {
+    if (body?.action === 'update_settings') {
+      const nextRegistrationOpen =
+        typeof body.registrationOpen === 'boolean' ? body.registrationOpen : undefined;
+      const nextPptOpen =
+        typeof body.pptSubmissionsOpen === 'boolean' ? body.pptSubmissionsOpen : undefined;
+      const nextPptMaxMb =
+        typeof body.pptMaxFileSizeMb === 'number' || typeof body.pptMaxFileSizeMb === 'string'
+          ? Number(body.pptMaxFileSizeMb)
+          : undefined;
+      const nextR2Date =
+        typeof body.round2DateLabel === 'string' ? sanitizePlainText(body.round2DateLabel, 160) : undefined;
+      const nextR2Duration =
+        typeof body.round2DurationLabel === 'string'
+          ? sanitizePlainText(body.round2DurationLabel, 160)
+          : undefined;
+      const nextR2Details =
+        typeof body.round2DetailsLabel === 'string'
+          ? sanitizePlainText(body.round2DetailsLabel, 600)
+          : undefined;
+      const nextR2MeetUrl =
+        typeof body.round2MeetUrl === 'string' ? body.round2MeetUrl.trim().slice(0, 400) : undefined;
+      const nextRewardsSummary =
+        typeof body.rewardsSummary === 'string' ? sanitizePlainText(body.rewardsSummary, 300) : undefined;
+      const nextCertsEnabled =
+        typeof body.participationCertificatesEnabled === 'boolean'
+          ? body.participationCertificatesEnabled
+          : undefined;
+
+      let sanitizedPhases: SchedulePhase[] | undefined;
+      if (Array.isArray(body.schedulePhases) && body.schedulePhases.length > 0) {
+        sanitizedPhases = body.schedulePhases.slice(0, 12).map((item: unknown, idx: number) => {
+          const p = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+          return {
+            id: sanitizePlainText(p.id || `phase_${idx + 1}`, 48),
+            stepNumber: sanitizePlainText(p.stepNumber || String(idx + 1).padStart(2, '0'), 8),
+            title: sanitizePlainText(p.title || '', 120),
+            subtitle: sanitizePlainText(p.subtitle || '', 120),
+            description: sanitizePlainText(p.description || '', 400),
+            timingLabel: sanitizePlainText(p.timingLabel || 'Timing to be announced', 120),
+          };
+        });
+      }
+
+      const settings = await innovationChallengeDb.updateSettings(
+        {
+          registrationOpen: nextRegistrationOpen,
+          pptSubmissionsOpen: nextPptOpen,
+          pptMaxFileSizeMb: Number.isFinite(nextPptMaxMb) ? nextPptMaxMb : undefined,
+          round2DateLabel: nextR2Date,
+          round2DurationLabel: nextR2Duration,
+          round2MeetUrl: nextR2MeetUrl,
+          round2DetailsLabel: nextR2Details,
+          rewardsSummary: nextRewardsSummary,
+          participationCertificatesEnabled: nextCertsEnabled,
+          schedulePhases: sanitizedPhases,
+        },
+        actor
+      );
+
+      await logAudit({
+        registrationId: null,
+        action: 'ADMIN_SETTINGS_UPDATED',
+        actor,
+        actorType: 'ADMIN',
+        details: `Updated settings (registrationOpen=${settings.registrationOpen}, pptSubmissionsOpen=${settings.pptSubmissionsOpen}, maxMb=${settings.pptMaxFileSizeMb})`,
+        ipAddress: ip,
+      });
+
+      return NextResponse.json({ success: true, settings }, { headers: noStore });
+    }
+
+    if (body?.action === 'upsert_coupon') {
+      const code = sanitizePlainText(body.code, 40).toUpperCase().replace(/\s+/g, '');
+      if (!code || !/^[A-Z0-9_-]{3,40}$/.test(code)) {
+        return NextResponse.json({ error: 'Coupon code must be 3–40 uppercase letters, digits, _ or -.' }, { status: 400, headers: noStore });
+      }
+      const existing = await innovationChallengeDb.getCouponByCode(code);
+      const discountInr = Number(body.discountInr ?? existing?.discountInr ?? 50);
+      if (!Number.isFinite(discountInr) || discountInr < 0 || discountInr > 10000) {
+        return NextResponse.json({ error: 'Invalid discount amount.' }, { status: 400, headers: noStore });
+      }
+      const usageLimit =
+        body.usageLimit === null || body.usageLimit === ''
+          ? null
+          : body.usageLimit !== undefined
+            ? Math.max(1, Math.round(Number(body.usageLimit)))
+            : existing?.usageLimit ?? null;
+      const saved = await innovationChallengeDb.upsertCoupon({
+        code,
+        discountInr: Math.round(discountInr),
+        active: typeof body.active === 'boolean' ? body.active : existing?.active ?? true,
+        usageLimit: Number.isFinite(usageLimit as number) ? usageLimit : null,
+        usedCount: existing?.usedCount ?? 0,
+        description: sanitizePlainText(body.description ?? existing?.description ?? '', 240),
+        updatedAt: new Date().toISOString(),
+        updatedBy: actor,
+      });
+      await logAudit({
+        registrationId: null,
+        action: 'ADMIN_COUPON_UPDATED',
+        actor,
+        actorType: 'ADMIN',
+        details: `Coupon ${saved.code} saved (active=${saved.active}, discount=₹${saved.discountInr}, limit=${saved.usageLimit ?? 'unlimited'})`,
+        ipAddress: ip,
+      });
+      return NextResponse.json({ success: true, coupon: saved }, { headers: noStore });
+    }
+
+    if (body?.action === 'publish_winners') {
+      const rawWinners = Array.isArray(body.winners) ? body.winners : [];
+      const winners = rawWinners.map((w: unknown, idx: number) => {
+        const item = (w && typeof w === 'object' ? w : {}) as Record<string, unknown>;
+        return {
+          registrationId: sanitizePlainText(item.registrationId, 160),
+          rank: Number(item.rank) || idx + 1,
+          label: sanitizePlainText(item.label || `Rank #${idx + 1}`, 120),
+        };
+      });
+      const result = await publishWinnersAndResults({
+        winners,
+        resultsPublished: Boolean(body.resultsPublished),
+        actor,
+        ipAddress: ip,
+      });
+      return NextResponse.json({ success: true, ...result }, { headers: noStore });
+    }
+
+    if (body?.action === 'send_round_email') {
+      const registrationId = sanitizePlainText(body.registrationId, 160);
+      const template = String(body.template || '').toUpperCase() as 'SHORTLISTED' | 'FINAL_ROUND' | 'WINNER';
+      if (!['SHORTLISTED', 'FINAL_ROUND', 'WINNER'].includes(template)) {
+        return NextResponse.json({ error: 'Invalid notification template.' }, { status: 400, headers: noStore });
+      }
+      const dispatch = await dispatchTeamNotificationEmail({
+        registrationId,
+        template,
+        actor,
+        ipAddress: ip,
+      });
+      return NextResponse.json({ success: true, ...dispatch }, { headers: noStore });
+    }
+
+    if (body?.action === 'review_round') {
+      const registrationId = sanitizePlainText(body?.registrationId, 160);
+      const r1 =
+        typeof body?.round1Status === 'string' && body.round1Status.trim()
+          ? (sanitizePlainText(body.round1Status, 32).toUpperCase() as Round1SubmissionStatus)
+          : undefined;
+      const r2 =
+        typeof body?.round2Status === 'string' && body.round2Status.trim()
+          ? (sanitizePlainText(body.round2Status, 32).toUpperCase() as Round2Status)
+          : undefined;
+      const score =
+        body?.juryScore === null || body?.juryScore === ''
+          ? null
+          : body?.juryScore !== undefined
+            ? Number(body.juryScore)
+            : undefined;
+      const r2Score =
+        body?.round2Score === null || body?.round2Score === ''
+          ? null
+          : body?.round2Score !== undefined
+            ? Number(body.round2Score)
+            : undefined;
+      const updated = await reviewRound1AndRound2({
+        registrationId,
+        round1Status: r1,
+        round2Status: r2,
+        rubricScores: parseOptionalRubric(body?.rubricScores),
+        juryScore: score,
+        juryFeedback: typeof body?.juryFeedback === 'string' ? body.juryFeedback : undefined,
+        round2RubricScores: parseOptionalRubric(body?.round2RubricScores),
+        round2Score: r2Score,
+        round2Feedback: typeof body?.round2Feedback === 'string' ? body.round2Feedback : undefined,
+        assignedJudge:
+          body?.assignedJudge === null
+            ? null
+            : typeof body?.assignedJudge === 'string'
+              ? body.assignedJudge
+              : undefined,
+        certificateEligible:
+          typeof body?.certificateEligible === 'boolean' ? body.certificateEligible : undefined,
+        awsIntegrationVerified:
+          typeof body?.awsIntegrationVerified === 'boolean' ? body.awsIntegrationVerified : undefined,
+        awsReviewNotes:
+          typeof body?.awsReviewNotes === 'string' ? body.awsReviewNotes : undefined,
+        actor,
+        ipAddress: ip,
+      });
+      const safe = { ...updated };
+      delete (safe as Partial<typeof updated>).sessionTokenHash;
+      return NextResponse.json({ success: true, registration: safe }, { headers: noStore });
+    }
+
+    if (body?.action === 'update_status') {
+      const registrationId = sanitizePlainText(body?.registrationId, 160);
+      const status = sanitizePlainText(body?.status, 32).toUpperCase() as RegistrationStatus;
+      const updated = await updateAdminRegistrationStatus({
+        registrationId,
+        status,
+        adminNotes: typeof body?.adminNotes === 'string' ? body.adminNotes : undefined,
+        actor,
+        ipAddress: ip,
+      });
+      const safe = { ...updated };
+      delete (safe as Partial<typeof updated>).sessionTokenHash;
+      return NextResponse.json({ success: true, registration: safe }, { headers: noStore });
+    }
+
+    return NextResponse.json({ error: 'Unsupported admin action.' }, { status: 400, headers: noStore });
+  } catch (err) {
+    if (err instanceof ServiceError) {
+      return NextResponse.json(
+        { error: err.message, code: err.code },
+        { status: err.statusCode, headers: noStore }
+      );
+    }
+    return NextResponse.json(
+      { error: 'Unable to update Innovation Challenge record.' },
+      { status: 500, headers: noStore }
+    );
+  }
+}
